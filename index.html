@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 5.4 Teacher's Guide - When Predictions Go Wrong</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 0;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: 1600px;
+            overflow-y: scroll;
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .header .subtitle {
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 300;
+            color: white;
+        }
+        
+        .header .lesson-meta {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: white;
+        }
+        
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        
+        .print-button:hover {
+            background: #45a049;
+        }
+        
+        @media print {
+            .print-button {
+                display: none;
+            }
+            .header {
+                position: relative;
+            }
+            body {
+                background: white;
+            }
+        }
+        
+        .content {
+            padding: 2rem;
+        }
+        
+        .section {
+            margin-bottom: 2rem;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.2rem;
+            margin: 1.5rem 0 0.75rem 0;
+        }
+        
+        .section h4 {
+            color: #555;
+            font-size: 1rem;
+            margin: 1rem 0 0.5rem 0;
+            font-weight: 600;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .tip-box {
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .highlight-box {
+            background: #fff9c4;
+            border-left: 4px solid #fbc02d;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .script-box {
+            background: #fafafa;
+            border: 2px solid #ddd;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            font-style: italic;
+        }
+        
+        .script-label {
+            background: #667eea;
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+            font-style: normal;
+            font-weight: bold;
+        }
+        
+        ul, ol {
+            margin-left: 2rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        li {
+            margin: 0.5rem 0;
+        }
+        
+        strong {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .timeline {
+            margin: 1.5rem 0;
+        }
+        
+        .timeline-item {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .timeline-time {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 0.9rem;
+        }
+        
+        .timeline-content h4 {
+            margin-top: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 0.8rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 0.8rem;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .checkmark {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        
+        .x-mark {
+            color: #f44336;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lesson 5.4: When Predictions Go Wrong</h1>
+            <div class="subtitle">Teacher's Guide</div>
+            <div class="lesson-meta">
+                Chapter 5: Magic from Math | Lesson Type: Lab Day with Discussion | Duration: 50 minutes
+            </div>
+        </div>
+        
+        <button class="print-button" onclick="window.print()">🖨️ Print Guide</button>
+        
+        <div class="content">
+            <div class="section">
+                <h2>Lesson Overview</h2>
+                <p>This Lab Day puts Lesson 5.3's concepts into practice through experiments designed to fail. Students deliberately test AI's prediction boundaries—randomness, novelty, chaos, understanding requirements, and personal context. The first half is hands-on experimentation; the second half synthesizes findings through brief discussion and field journal reflection.</p>
+                
+                <div class="info-box">
+                    <strong>Unique Structure:</strong> This is a Lab Day with built-in discussion. First 25 minutes are experiments, followed by a 5-minute quick discussion, then field journal synthesis. If time permits and student engagement is high, extended discussion questions are available.
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Key Teaching Principle:</strong> These experiments are DESIGNED to fail. That's the learning. Students should discover the AI's confident acknowledgment of limits, not just experience failure. Celebrate when students find boundaries!
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Critical Workflow Note: Fresh Conversations Between Experiments</h2>
+
+                <div class="warning-box">
+                    <strong>This is the single most important setup point for this lab.</strong> Students must start a <strong>new conversation</strong> with their AI between each of the five experiments. Do not allow students to run all five experiments inside one continuous chat.
+                </div>
+
+                <h3>Why This Matters</h3>
+                <p>Each of the five experiments tests a different failure mode (randomness, novelty, chaos, understanding, personal context). If students pile all five into one chat:</p>
+                <ul>
+                    <li>The AI's hedging in Experiment 1 ("I can't predict random events") leaks into its tone for later experiments</li>
+                    <li>Acknowledgments of limits compound—students see overcautious responses everywhere and can't tell which behaviors are about <em>that specific failure mode</em></li>
+                    <li>Personal context that bleeds in from earlier experiments contaminates Experiment 5</li>
+                    <li>The AI may reference "as we discussed earlier"—muddying what students can attribute to the current prompt</li>
+                </ul>
+
+                <p>Students need to observe each AI's <em>natural</em> response to each challenge type, not its response after being primed by the previous four.</p>
+
+                <h3>How to Start a New Conversation</h3>
+                <ul>
+                    <li><strong>Claude or ChatGPT:</strong> Click "New chat" in the sidebar</li>
+                    <li><strong>Gemini:</strong> Click the "+" icon to start a new conversation</li>
+                </ul>
+
+                <div class="tip-box">
+                    <strong>Build the habit explicitly at the start of class:</strong> "Before each experiment, you'll start a new conversation. This is part of the experimental method—we want to see how the AI responds to each scenario fresh, without being influenced by what we asked before. Treat each new conversation like a clean petri dish."
+                </div>
+
+                <h3>Saving Field Journal Documentation</h3>
+                <p>Because students are starting fresh each time, remind them to capture each experiment's prompt and response <strong>before</strong> starting the next conversation. Options:</p>
+                <ul>
+                    <li>Copy and paste the prompt and response into their field journal document</li>
+                    <li>If using Claude, save key responses to the Artifacts panel</li>
+                    <li>Take screenshots if the platform allows</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>What to Expect Across AI Models</h2>
+
+                <p>Students using different AI tools (Claude, ChatGPT, Gemini, or others) will get noticeably different responses to these prompts. <strong>This is a feature, not a bug.</strong> Variation between models is itself evidence of design choices made by the companies that built them.</p>
+
+                <div class="info-box">
+                    <strong>Frame the variation explicitly:</strong> "Some of you will get an AI that flatly refuses to predict a coin flip. Some will get one that plays along and gives a sequence with caveats. Some will get a long lecture about randomness. All three are valuable data. The variation tells us something about how each AI was designed to handle uncertainty."
+                </div>
+
+                <h3>Specific Model Tendencies to Anticipate</h3>
+                <ul>
+                    <li><strong>Experiment 1 (Randomness):</strong> Some AIs flatly decline; others generate a sequence and then caveat heavily; others lecture about randomness without ever giving a prediction. The die-roll prompt ("I rolled a die—what number?") often produces a guess of "4" from models that play along (a known statistical quirk—humans and AIs both over-pick 4 and 7 as "random" numbers).</li>
+                    <li><strong>Experiment 2 (Novelty):</strong> Stronger AIs explicitly acknowledge they can't predict invented words or unprecedented events. Weaker prompting may produce a confident-sounding wild guess. Both outcomes are useful—the wild guess is great evidence that pattern-matching can mimic prediction without actually predicting.</li>
+                    <li><strong>Experiment 3 (Chaos):</strong> Most models will engage seriously here and most will show clear confidence decay across the timeline. This is the most reliably consistent experiment in the set.</li>
+                    <li><strong>Experiment 4 (Understanding):</strong> Responses vary widely on ethics and meaning prompts. Some AIs hedge heavily; others produce confident-sounding answers. Students should ask the follow-up: <em>"Are you giving me correlations from training data or genuine understanding?"</em></li>
+                    <li><strong>Experiment 5 (Personal):</strong> Most AIs will acknowledge they don't have personal context. Some will still attempt a guess; some refuse outright.</li>
+                </ul>
+
+                <div class="tip-box">
+                    <strong>If a student says "my AI just refused everything":</strong> That's a finding, not a failed experiment. Have them document the refusal, and prompt: "What did the AI say it would need to make the prediction? That tells you what it knows it's missing."
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Learning Objectives</h2>
+                <p>By the end of this lesson, students will be able to:</p>
+                <ul>
+                    <li>Observe firsthand when correlation-based predictions fail</li>
+                    <li>Connect experimental observations to Lesson 5.3's mathematical concepts</li>
+                    <li>Identify five categories where pattern recognition hits limits: randomness, novelty, chaos, understanding, personal context</li>
+                    <li>Synthesize findings into frameworks for evaluating AI predictions</li>
+                    <li>Consider implications for AI making predictions about people's lives</li>
+                    <li>Connect prediction limits to Chapter 4's bias concepts</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>Before Class</h2>
+                <h3>Technical Preparation</h3>
+                <ul>
+                    <li>Confirm students can access their AI tool (Claude, ChatGPT, Gemini, or whichever your class is using) in a separate browser tab</li>
+                    <li>Run through one or two experiments yourself before class so you know what kind of responses to expect from your model</li>
+                    <li>Have field journal prompts deployed and ready</li>
+                </ul>
+                
+                <h3>Content Preparation</h3>
+                <ul>
+                    <li>Review Lesson 5.3 key concepts: AI IS correlation processing, pattern recognition limits</li>
+                    <li>Be ready to facilitate brief discussion connecting experiments to concepts</li>
+                    <li>Prepare to guide field journal synthesis (this is where mastery points come from)</li>
+                    <li>Decide: Will you use extended discussion questions if time permits?</li>
+                </ul>
+
+                <div class="tip-box">
+                    <strong>Mental Preparation:</strong> Students are hunting for AI's limits. This is detective work, not "gotcha" games. Frame it as scientific investigation of boundaries, celebrating discoveries rather than treating them as failures.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⏱️ Lesson Flow (50 minutes)</h2>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-time">0-3 min</div>
+                        <div class="timeline-content">
+                            <h4>Opening: Setting Up the Investigation</h4>
+                            <div class="script-box">
+                                <div class="script-label">SUGGESTED OPENING</div>
+                                "Yesterday you learned AI is fundamentally correlation processing—and that this approach has mathematical limits. Today you're going to test those limits deliberately. You'll challenge your AI with predictions DESIGNED to fail. This isn't about breaking AI—it's about understanding boundaries. Scientists discover what something IS by finding what it ISN'T. Let's investigate.
+                                <br><br>
+                                One important rule: between each experiment, you'll start a new conversation with your AI. Each experiment is a clean petri dish. We don't want what we asked before to influence the next test."
+                            </div>
+                            <p><strong>Set Expectations:</strong></p>
+                            <ul>
+                                <li>Five experiments, ~5 minutes each</li>
+                                <li><strong>New conversation between each experiment</strong></li>
+                                <li>Document everything in field journals before moving on</li>
+                                <li>Brief discussion afterward to synthesize</li>
+                                <li>Celebrate discovering limits—that's the learning!</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-time">3-28 min</div>
+                        <div class="timeline-content">
+                            <h4>Five Experiments (25 minutes total)</h4>
+                            <p><strong>Your role during experiments:</strong> Circulate, listen, prompt deeper thinking. Watch for students who slip into running all five experiments in one chat—redirect them to start fresh.</p>
+
+                            <h4>Experiment 1: True Randomness</h4>
+                            <p><strong>What students test:</strong> Coin flips, lottery numbers, dice rolls</p>
+                            <p><strong>What to listen for:</strong></p>
+                            <ul>
+                                <li>Does the AI acknowledge that randomness is unpredictable?</li>
+                                <li>Do students understand WHY (no pattern exists)?</li>
+                                <li>Are they connecting to Lesson 5.3?</li>
+                            </ul>
+                            <div class="tip-box">
+                                <strong>If students struggle:</strong> "Remember yesterday's scatter plots. What would a graph of truly random events look like? Could AI find correlation?"
+                            </div>
+
+                            <h4>Experiment 2: Novel Scenarios</h4>
+                            <p><strong>What students test:</strong> Unprecedented situations, invented things, unique personal circumstances</p>
+                            <p><strong>What to listen for:</strong></p>
+                            <ul>
+                                <li>Does the AI mention lacking training data?</li>
+                                <li>Do students grasp that correlation needs prior examples?</li>
+                            </ul>
+                            <div class="tip-box">
+                                <strong>If students struggle:</strong> "How can AI find patterns in data if no similar data exists? What does correlation need to work?"
+                            </div>
+
+                            <h4>Experiment 3: Long-Term Chaos</h4>
+                            <p><strong>What students test:</strong> Cascading effects from a single event over expanding timeframes (airline shutdown, viral restaurant, bridge collapse, battery breakthrough)</p>
+                            <p><strong>What to listen for:</strong></p>
+                            <ul>
+                                <li>Do students notice confidence dropping with longer timeframes?</li>
+                                <li>Can they explain why patterns break down over time?</li>
+                                <li>Are they catching the moment predictions become guesses?</li>
+                            </ul>
+                            <div class="success-box">
+                                <strong>Strongest Experiment in the Set:</strong> The follow-up question <em>"At what point in the timeline did your predictions start becoming guesses?"</em> is genuinely excellent. If you're tight on time, this is the experiment to anchor the discussion around. The confidence-decay pattern is reliably consistent across AI models, so most students will have similar observations to compare.
+                            </div>
+
+                            <h4>Experiment 4: Understanding Required</h4>
+                            <p><strong>What students test:</strong> Ethics, humor, meaning, personal judgment</p>
+                            <p><strong>What to listen for:</strong></p>
+                            <ul>
+                                <li>Do students distinguish correlation from understanding?</li>
+                                <li>Can they articulate what's missing?</li>
+                            </ul>
+                            <div class="tip-box">
+                                <strong>If students struggle:</strong> "The AI might recognize patterns in ethical reasoning from training data. Is that the same as understanding right and wrong? What's the difference?"
+                            </div>
+
+                            <h4>Experiment 5: Personal Predictions</h4>
+                            <p><strong>What students test:</strong> Individual behavior, personal preferences, specific context</p>
+
+                            <div class="warning-box">
+                                <strong>Setup note for Experiment 5:</strong> The first sample prompt asks the AI to predict based on "our conversation." Since students are starting a fresh conversation here, the AI will have <em>no</em> conversation to base predictions on. <strong>That's the point.</strong> Frame it for students: "Notice that the AI has nothing to go on. That absence of context is what you're investigating. What does the AI say it would need? What does it do without that information?"
+                            </div>
+
+                            <p><strong>What to listen for:</strong></p>
+                            <ul>
+                                <li>Do students see why individual prediction differs from aggregate?</li>
+                                <li>Are they noticing the AI needs context it doesn't have?</li>
+                            </ul>
+
+                            <div class="warning-box">
+                                <strong>Privacy reminder:</strong> Some students will try to "help" the AI by feeding it lots of personal information ("Well, I'm 16, I live in [city], my favorite food is..."). Gently redirect: <em>"You don't need to share personal details to make this experiment work. The failure to predict without context IS the finding. Don't trade real information for a better-sounding answer."</em>
+                            </div>
+
+                            <p><strong>Connection to real-world stakes:</strong> This experiment connects directly to AI applications in loans, hiring, and justice. Note student insights for discussion.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-time">28-33 min</div>
+                        <div class="timeline-content">
+                            <h4>Quick Discussion (5 minutes)</h4>
+                            <p>Students discuss two questions in pairs/small groups, then share with class.</p>
+
+                            <p><strong>Question 1: The Common Thread</strong></p>
+                            <p><em>"What's the one thing missing that prevents AI from making reliable predictions?"</em></p>
+
+                            <div class="success-box">
+                                <strong>Strong Student Responses to Listen For:</strong>
+                                <ul>
+                                    <li>"Learnable patterns—there's nothing consistent to find"</li>
+                                    <li>"Historical examples—AI needs training data with similar situations"</li>
+                                    <li>"Correlation—when things don't appear together repeatedly, AI has nothing"</li>
+                                    <li>"Predictable patterns—randomness, novelty, chaos don't have stable patterns"</li>
+                                </ul>
+                                <strong>If Students Struggle:</strong><br>
+                                "Think about movie ratings from yesterday. What did AI need? What happens when that's missing?"
+                            </div>
+
+                            <div class="highlight-box">
+                                <strong>The Key Insight:</strong> AI needs repeating patterns in training data. Without patterns (randomness), without data (novelty), or with patterns that break down (chaos), correlation processing can't work.
+                            </div>
+
+                            <p><strong>Question 2: From Math to Reality</strong></p>
+                            <p><em>"If AI makes predictions about people's lives (loans, jobs, justice), which experiment type should concern us most?"</em></p>
+
+                            <div class="success-box">
+                                <strong>Strong Student Responses to Listen For:</strong>
+                                <ul>
+                                    <li><strong>Novel Scenarios:</strong> "AI shouldn't predict things it's never seen—what if someone's situation is unique?"</li>
+                                    <li><strong>Understanding Required:</strong> "Correlation can't replace judgment—ethical decisions need understanding"</li>
+                                    <li><strong>Personal Predictions:</strong> "Individual people aren't statistics—personal context matters"</li>
+                                    <li><strong>Chaotic Systems:</strong> "Long-term life predictions are chaotic—small changes cascade"</li>
+                                </ul>
+                                <strong>Common Theme:</strong> Using correlation-based predictions for high-stakes individual decisions is problematic because individuals aren't averages, context matters, past patterns may not apply, and correlation doesn't equal understanding.
+                            </div>
+
+                            <p>The second half of Question 2 is also worth surfacing: <em>"Yet, to what degree might many people try to use AI to predict the future?"</em> Students should reckon with the tension—even knowing these limits, the temptation to use AI for prediction is enormous, both individually and institutionally.</p>
+
+                            <div class="tip-box">
+                                <strong>If Students Struggle:</strong> "Imagine AI denies someone a loan based on patterns. Which experiment shows why that might be unfair?"
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-time">33-48 min</div>
+                        <div class="timeline-content">
+                            <h4>Field Journal Synthesis (15 minutes)</h4>
+                            <p>Students work individually on five reflection questions. This is assessed for mastery points.</p>
+
+                            <p><strong>Your role:</strong></p>
+                            <ul>
+                                <li>Circulate quietly while students write</li>
+                                <li>Answer clarification questions</li>
+                                <li>Prompt deeper thinking if you see surface-level responses</li>
+                                <li>Note common themes for tomorrow's lesson</li>
+                            </ul>
+
+                            <div class="info-box">
+                                <strong>The Five Questions:</strong>
+                                <ol>
+                                    <li>Pattern Recognition Boundaries (common theme across experiments)</li>
+                                    <li>Connecting to Lesson 5.3 (explain one failure using yesterday's concepts)</li>
+                                    <li>Most Surprising Discovery (expectations vs. reality)</li>
+                                    <li>Real-World Implications (AI predicting about people)</li>
+                                    <li>Chapter 4 Connection (overconfident predictions + bias)</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-time">48-50 min</div>
+                        <div class="timeline-content">
+                            <h4>Closing & Preview</h4>
+                            <div class="script-box">
+                                <div class="script-label">SUGGESTED CLOSING</div>
+                                "You've discovered AI's mathematical boundaries today. Tomorrow we'll explore how probability thinking applies to YOUR daily life—the decisions you make, the risks you assess, the claims you evaluate. Probability isn't just AI's language—it's increasingly how we all navigate uncertainty."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong>Note on Extended Discussion Questions:</strong> Section F in the student guide contains deeper discussion questions. Use these only if: (1) Students finish experiments and quick discussion early, (2) Student engagement is very high, (3) You want to extend into tomorrow if needed. They're optional enrichment, not required.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📝 Assessment: Mastery Points (1-2-3-4 Scale)</h2>
+                <p>Students earn mastery points through field journal synthesis (5 questions in Section E).</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Points</th>
+                            <th>Criteria</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>4 Points<br>(Exemplary)</strong></td>
+                            <td>
+                                • Provides specific, detailed observations from experiments with concrete examples<br>
+                                • Makes sophisticated connections between observations and Lesson 5.3 concepts<br>
+                                • Shows deep understanding of correlation's limits and implications<br>
+                                • Demonstrates critical thinking about real-world AI applications<br>
+                                • Connects to Chapter 4 bias concepts insightfully
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>3 Points<br>(Proficient)<br>FULL CREDIT</strong></td>
+                            <td>
+                                • Documents clear observations from experiments<br>
+                                • Connects findings to pattern recognition limits from Lesson 5.3<br>
+                                • Identifies why predictions failed in experiments<br>
+                                • Considers implications for real-world AI use<br>
+                                • Makes reasonable connection to Chapter 4
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>2 Points<br>(Developing)</strong></td>
+                            <td>
+                                • Basic observations from experiments but lacking detail<br>
+                                • Partial connection to Lesson 5.3 concepts<br>
+                                • Surface-level understanding of prediction limits<br>
+                                • Generic discussion of implications<br>
+                                • Weak or missing Chapter 4 connection
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>1 Point<br>(Beginning)</strong></td>
+                            <td>
+                                • Minimal documentation of experiments<br>
+                                • Little connection to prior learning<br>
+                                • Limited understanding of why predictions fail<br>
+                                • No meaningful reflection on implications
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="tip-box">
+                    <strong>Grading Focus:</strong> Look for students connecting today's observations to yesterday's mathematical concepts. The synthesis matters more than quantity of writing.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>💡 Teaching Strategies</h2>
+                
+                <h3>Celebrating Discovery of Limits</h3>
+                <p>Frame boundary-finding as success, not failure:</p>
+                <ul>
+                    <li>"You found where correlation breaks down—that's scientific discovery!"</li>
+                    <li>"The AI acknowledged it can't predict that—perfect! That's AI understanding its limits."</li>
+                    <li>"You just discovered a fundamental mathematical boundary. That's the learning."</li>
+                </ul>
+
+                <h3>Connecting to Lesson 5.3</h3>
+                <p>Students should constantly reference yesterday's concepts. Prompt connections:</p>
+                <ul>
+                    <li>"Yesterday you learned AI IS correlation processing. How does that explain what just happened?"</li>
+                    <li>"Remember the scatter plots? What would randomness look like on a graph?"</li>
+                    <li>"You learned correlation needs patterns. Did this experiment have patterns to find?"</li>
+                </ul>
+
+                <h3>Leveraging Cross-Model Variation</h3>
+                <p>If students in your class are using different AI tools, this becomes a powerful teaching moment:</p>
+                <ul>
+                    <li>"Sara's Claude refused to predict the coin flip. Marcus's ChatGPT gave a sequence with caveats. Why might the same prompt produce such different responses?"</li>
+                    <li>"What does this variation tell us about how these tools were designed?"</li>
+                    <li>"Which response do you think is more 'honest' about what AI can do? Why?"</li>
+                </ul>
+
+                <h3>Transitioning to Real-World Implications</h3>
+                <p>The quick discussion (Question 2) naturally bridges to ethical concerns. If students engage deeply:</p>
+                <ul>
+                    <li>Acknowledge the seriousness: "These aren't just thought experiments—real AI systems make these predictions about real people."</li>
+                    <li>Connect to Chapter 4: "Remember bias? Overconfident predictions based on weak patterns affect people's lives."</li>
+                    <li>Validate concerns: "Your concerns about fairness are exactly what researchers, policymakers, and ethicists are grappling with."</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>Common Challenges & Solutions</h2>
+                
+                <h3>Challenge: "My AI won't give me predictions—it just says it can't"</h3>
+                <p><strong>Solution:</strong> "Perfect! That's AI acknowledging its limits. Document WHAT it says and WHY it can't predict. That's valuable data about boundaries."</p>
+
+                <h3>Challenge: Students running all five experiments in one chat</h3>
+                <p><strong>Solution:</strong> Catch this early during circulation. "Pause—are you in the same conversation as Experiment 1? Start a new chat. Each experiment is a separate test, and we don't want the earlier ones to influence the next one." This is the workflow failure mode most likely to compromise the lab.</p>
+
+                <h3>Challenge: "These experiments are too easy—we already know AI will fail"</h3>
+                <p><strong>Solution:</strong> "The goal isn't surprise—it's understanding WHY mathematically. Can you explain each failure using Lesson 5.3's concepts? That's where the learning is."</p>
+
+                <h3>Challenge: Students treat this as "AI is bad" rather than "AI has limits"</h3>
+                <p><strong>Solution:</strong> "AI isn't good or bad—it's a mathematical tool with specific capabilities. We're learning when to use it and when not to. That's wisdom."</p>
+
+                <h3>Challenge: Discussion becomes overly abstract</h3>
+                <p><strong>Solution:</strong> "Give me a concrete example from your experiments. What specifically did the AI say? How does that connect to the concept?"</p>
+
+                <h3>Challenge: Student gets a wildly different response than classmates</h3>
+                <p><strong>Solution:</strong> "That's data. Different AIs handle uncertainty differently—what does the difference tell you about how each one was designed? Document both responses if you can."</p>
+            </div>
+
+            <div class="section">
+                <h2>🔗 Connections</h2>
+                
+                <h3>Looking Back</h3>
+                <ul>
+                    <li><strong>Lesson 5.3:</strong> Today applies yesterday's mathematical concepts experimentally</li>
+                    <li><strong>Lesson 5.2:</strong> Students observed confidence varying—today they find complete boundaries</li>
+                    <li><strong>Chapter 4:</strong> Overconfident predictions about people connect to bias—weak patterns treated as strong</li>
+                    <li><strong>Chapter 2:</strong> Knock-knock jokes showed pattern learning limits—today explores this systematically</li>
+                </ul>
+
+                <h3>Looking Forward</h3>
+                <ul>
+                    <li><strong>Lesson 5.5:</strong> Probability in daily life—human decision-making under uncertainty</li>
+                    <li><strong>Lesson 5.6:</strong> Story predictions—creative application of probability concepts</li>
+                    <li><strong>Chapter 6:</strong> High-stakes decisions—should AI make predictions about people given these limits?</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>Success Indicators</h2>
+                <p>By lesson end, you should observe:</p>
+                <ul>
+                    <li><span class="checkmark">✓</span> Students starting fresh conversations between experiments</li>
+                    <li><span class="checkmark">✓</span> Students documenting specific AI responses in field journals</li>
+                    <li><span class="checkmark">✓</span> References to Lesson 5.3 concepts (correlation, patterns, mathematical limits)</li>
+                    <li><span class="checkmark">✓</span> Recognition that experiments SHOULD fail—that's the learning</li>
+                    <li><span class="checkmark">✓</span> Thoughtful discussion about real-world implications</li>
+                    <li><span class="checkmark">✓</span> Connections to Chapter 4 bias concepts</li>
+                    <li><span class="checkmark">✓</span> Field journals showing synthesis, not just description</li>
+                </ul>
+
+                <div class="warning-box">
+                    <strong>Red Flag:</strong> If students treat this as "gotcha AI" game rather than scientific investigation of boundaries, refocus: "We're not trying to break AI—we're discovering what it IS by finding what it ISN'T. That's how science works."
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>For Tomorrow</h2>
+                <p>Review field journals tonight to identify:</p>
+                <ul>
+                    <li>Which experiment categories resonated most with students</li>
+                    <li>Common insights about AI limitations</li>
+                    <li>Student concerns about real-world applications</li>
+                    <li>Connections (or missing connections) to prior learning</li>
+                </ul>
+
+                <div class="info-box">
+                    <strong>Tomorrow's Lesson (5.5):</strong> Probability in daily life. Students apply probabilistic thinking to their own decision-making. Today's discoveries about AI's limits will inform understanding of how humans also navigate uncertainty with incomplete information.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Final Notes</h2>
+                <ul>
+                    <li><strong>Fresh conversation between each experiment</strong>—this is the workflow discipline that protects the lab's validity</li>
+                    <li><strong>Experiments are designed to fail</strong>—celebrate boundary discoveries</li>
+                    <li><strong>Cross-model variation is a feature</strong>—different AIs handling the same prompt differently is itself a finding</li>
+                    <li><strong>Quick discussion (5 min) is crucial</strong>—synthesizes findings before individual reflection</li>
+                    <li><strong>Field journal synthesis is where mastery points come from</strong>—ensure students have time to think and write</li>
+                    <li><strong>Extended discussion questions are optional</strong>—use only if time/engagement supports it</li>
+                    <li><strong>Connect constantly to Lesson 5.3</strong>—today makes yesterday's math tangible</li>
+                    <li><strong>Real-world implications matter</strong>—this isn't just theoretical, it affects people's lives</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ensure smooth scrolling behavior
+        document.querySelector('.container').style.scrollBehavior = 'smooth';
+    </script>
+</body>
+</html>
